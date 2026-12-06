@@ -7,7 +7,9 @@ Fails when:
   * a script looks up an element id that the page does not have;
   * an id is used twice in one page;
   * a local link, image or #anchor points at nothing;
-  * the API base URL is not https.
+  * the API base URL is not https;
+  * any file in the repository looks like part of the private engine
+    (reader code, Chart 43, model or database files, archives) or a secret.
 
 Usage: python3 ci/check_site.py [site directory]
 """
@@ -25,6 +27,34 @@ PAID_MARKERS = [
     "proOverview",
     "Subscriber interrogation notes for",
 ]
+
+# The engine (reader, Chart 43, LockT/VGL1 models, VCT tables, databases) lives
+# only in the private repos and on the server. This repository and its history
+# are public, so none of it may ever be committed here.
+ENGINE_MARKERS = [
+    "vigor-chart43",          # Chart 43 data schema
+    "Master Chart 43",
+    "chart_register",
+    "VR1_CHART",
+    "VR1_RECOVERED",
+    "VIGOR_COMPLETE_READER",
+    "vigor_vct",              # reader / VCT translation tables
+    "VIGOR_six_stage",
+    "PRIVATE KEY-----",       # private keys
+    '"private_key_id"',       # Google service-account key file
+    "DATABASE_URL=",
+]
+# File types that never belong on a static site: code other than the page
+# itself, models, databases and archives.
+ENGINE_SUFFIXES = (
+    ".py", ".dart", ".sql", ".sqlite", ".sqlite3", ".db", ".pkl", ".pickle",
+    ".pt", ".pth", ".onnx", ".h5", ".npy", ".npz", ".tflite", ".joblib",
+    ".zip", ".tar", ".gz", ".tgz", ".7z", ".pem", ".key", ".p12", ".env",
+)
+ENGINE_NAMES = re.compile(r"chart43|chart_43|lockt|vgl1|vigor_vct|vct_|atlas_crops|service.?account", re.I)
+# The checks themselves are allowed to name the markers above.
+ENGINE_ALLOWED = {os.path.join("ci", "check_site.py")}
+TEXT_SUFFIXES = (".html", ".js", ".css", ".json", ".md", ".txt", ".yml", ".yaml", ".csv", ".xml", ".svg", "")
 
 ID_LOOKUP = re.compile(
     r"""getElementById\(\s*["']([^"']+)["']\s*\)"""
@@ -120,6 +150,37 @@ def check_page(root, name, errors):
     return len(page.scripts)
 
 
+def check_engine_leaks(root, errors):
+    """Fail on any file that looks like part of the private engine or a secret."""
+    count = 0
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        for fname in files:
+            path = os.path.join(folder, fname)
+            rel = os.path.relpath(path, root)
+            count += 1
+            if rel in ENGINE_ALLOWED:
+                continue
+            lower = fname.lower()
+            if lower.endswith(ENGINE_SUFFIXES) or lower == ".env":
+                errors.append(f"{rel}: this kind of file (code, model, database, archive or key) "
+                              "must stay in a private repo, not this public one")
+            if ENGINE_NAMES.search(rel):
+                errors.append(f"{rel}: the file name looks like private engine material")
+            if not lower.endswith(TEXT_SUFFIXES):
+                continue
+            try:
+                with open(path, encoding="utf-8", errors="ignore") as f:
+                    text = f.read()
+            except OSError:
+                continue
+            for marker in ENGINE_MARKERS:
+                if marker in text:
+                    line = text[: text.index(marker)].count("\n") + 1
+                    errors.append(f"{rel}:{line}: private engine or secret marker {marker!r} is in a public repo")
+    return count
+
+
 def main(argv):
     root = argv[1] if len(argv) > 1 else "."
     pages = sorted(n for n in os.listdir(root) if n.endswith(".html"))
@@ -130,6 +191,7 @@ def main(argv):
     for name in pages:
         scripts = check_page(root, name, errors)
         print(f"checked {name} ({scripts} inline script{'s' if scripts != 1 else ''})")
+    print(f"checked {check_engine_leaks(root, errors)} files for private engine material")
     for e in errors:
         print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else f"error: {e}")
     if errors:

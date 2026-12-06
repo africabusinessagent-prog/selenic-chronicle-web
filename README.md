@@ -30,5 +30,6 @@ Every pull request and every push to `main` runs `ci/check_site.py` (`.github/wo
 - a script looks up an element id the page doesn't have, or an id is used twice;
 - a local link, image or `#anchor` points at nothing;
 - the API base URL isn't https.
+- any file in the repo looks like part of the private engine or a secret: reader or other code outside `ci/`, Chart 43 data, LockT/VGL1/VCT material, models, databases, archives or keys. These belong only in the private repos and on the server.
 
 Run it locally with `python3 ci/check_site.py .` (needs Python 3 and Node.js). On pushes to `main`, the workflow also warns if the pages differ from the twin repo's `main`.

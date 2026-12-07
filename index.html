@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Selenic Chronicle — VIGOR Manuscript Reader</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <meta property="og:image" content="https://selenicchronicle.com/images/selenic-chronicle-logo.jpg" />
   <style>
     :root {
       --bg-parchment: #f6f1e7;
@@ -52,6 +55,28 @@
       gap: 16px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .sc-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sc-brand-seal {
+      flex: none;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (max-width: 520px) {
+      .sc-brand-seal {
+        width: 64px;
+        height: 64px;
+      }
     }
 
     .sc-brand-eyebrow {
@@ -397,10 +422,13 @@
 <body data-entitlement-tier="free">
   <div class="sc-shell">
     <header class="sc-header">
-      <div>
+      <div class="sc-brand">
+        <img class="sc-brand-seal" src="images/selenic-chronicle-seal.jpg" width="84" height="84" alt="Selenic Chronicle seal" />
+        <div>
         <div class="sc-brand-eyebrow">VIGOR Analytical Engine · Window to 600-Year-Old Knowledge</div>
         <h1 class="sc-brand-title">Selenic Chronicle</h1>
         <p class="sc-brand-subtitle">Multi-stage manuscript inspection, geometric glyph matching, and comparative script notes</p>
+      </div>
       </div>
       <div class="sc-tier-pill" id="sc-tier-pill">
         <span class="sc-tier-dot" aria-hidden="true"></span>

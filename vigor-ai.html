@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How VIGOR-AI helps · Selenic Chronicle</title>
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="description" content="What VIGOR-AI does for Voynich manuscript transcription, and where it stands today.">
+<style>
+:root{--ink:#e2e8f0;--muted:#94a3b8;--bg:#020617;--panel:#0f172a;--line:#1e293b;--amber:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'JetBrains Mono',monospace}
+header{border-bottom:1px solid var(--line);background:rgba(15,23,42,.85);position:sticky;top:0;z-index:5}
+.wrap{max-width:72rem;margin:0 auto;padding:1rem}
+.bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:.75rem;align-items:center}
+.logo{width:2.25rem;height:2.25rem;border-radius:.75rem;border:1px solid rgba(251,191,36,.4);background:rgba(245,158,11,.15);color:var(--amber);font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+h1{font-size:1.05rem;margin:0;color:#fff}
+.sub{font-size:.8rem;color:var(--muted);margin:0}
+.seg{display:flex;gap:.25rem;background:var(--bg);border:1px solid var(--line);border-radius:.75rem;padding:.3rem}
+.seg button{font:inherit;font-size:.8rem;font-weight:500;border:0;border-radius:.5rem;padding:.4rem .75rem;background:transparent;color:#cbd5e1;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#f59e0b;color:#0f172a}
+.seg button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.x:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;padding-top:2rem;padding-bottom:3rem}
+.card{border:1px solid var(--line);border-radius:1rem;background:rgba(15,23,42,.7);padding:1.5rem}
+.stage{border-radius:1rem;padding:1rem;border:1px solid var(--line);transition:background .3s,color .3s}
+.stage.dark{background:linear-gradient(135deg,#0f172a,#020617);color:#f1f5f9;--cap:#cbd5e1;--lab:#fbbf24;--note:#94a3b8;--tile:rgba(0,0,0,.18);--tileb:rgba(51,65,85,.5)}
+.stage.light{background:linear-gradient(135deg,#ffffff,#f1f5f9);color:#0f172a;--cap:#334155;--lab:#92400e;--note:#475569;--tile:rgba(15,23,42,.03);--tileb:#cbd5e1}
+.stage.parchment{background:linear-gradient(135deg,#f5eedc,#e6d6b0);color:#1c1917;--cap:#44403c;--lab:#7c2d12;--note:#57534e;--tile:rgba(120,53,15,.05);--tileb:rgba(120,53,15,.25)}
+.stagehead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-bottom:1.5rem}
+.lab{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--lab)}
+.note{font-size:.8rem;color:var(--note)}
+.grid{display:grid;gap:1.25rem;grid-template-columns:minmax(0,1fr)}
+.grid>*,.tile,.col2,.pv{min-width:0;max-width:100%}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.col2{display:grid;gap:1.25rem}}
+.tile{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1.25rem;border-radius:1rem;background:var(--tile);border:1px solid var(--tileb)}
+.cap{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;justify-content:space-between;margin-bottom:1rem}
+h2{font-size:1.1rem;margin:0;color:#fff}
+.card p.sub{margin-top:.25rem}
+label{display:block;font-size:.75rem;color:#cbd5e1;margin-bottom:.3rem}
+select,textarea{font:inherit;background:var(--bg);color:#e2e8f0;border:1px solid #334155;border-radius:.75rem}
+select{font-size:.85rem;padding:.55rem .75rem}
+textarea{width:100%;font-size:.75rem;padding:1rem;line-height:1.6;resize:vertical}
+.btn{font:inherit;font-size:.85rem;font-weight:600;border:0;border-radius:.75rem;padding:.6rem 1rem;background:#f59e0b;color:#0f172a;cursor:pointer}
+.btn.ghost{background:rgba(245,158,11,.1);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+.points{list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:1fr}
+@media(min-width:760px){.points{grid-template-columns:1fr 1fr}}
+.points li{background:rgba(2,6,23,.8);border:1px solid var(--line);border-radius:.75rem;padding:1rem}
+.points h2,.points h3{margin:0 0 .35rem;font-size:.95rem;color:#fcd34d}
+.points p{margin:0;font-size:.85rem;color:#cbd5e1}
+.status{margin-top:1rem;font-size:.85rem;color:#cbd5e1;border-left:3px solid #f59e0b;padding-left:.75rem}
+.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(2,6,23,.8)}
+.modal[hidden]{display:none}
+.dialog{width:100%;max-width:42rem;max-height:90vh;overflow:auto;border:1px solid rgba(245,158,11,.4);border-radius:1rem;background:var(--panel)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line);background:var(--bg)}
+.dh h2{font-size:1rem}
+.x{border:0;background:transparent;color:#cbd5e1;font-size:1.4rem;line-height:1;cursor:pointer;border-radius:.5rem;padding:.2rem .5rem}
+.db{padding:1.25rem}
+.df{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1.25rem;border-top:1px solid var(--line);background:var(--bg);font-size:.75rem;color:var(--muted)}
+.toast{position:fixed;right:1.25rem;bottom:1.25rem;z-index:30;padding:.6rem 1rem;border-radius:.75rem;background:#10b981;color:#022c22;font-weight:600;font-size:.8rem}
+.toast:empty{display:none}
+@media(max-width:400px){.wrap{padding:.75rem}.stage{padding:.6rem}.tile{padding:.6rem}}
+footer{font-size:.75rem;color:var(--muted);text-align:center;padding:1rem}
+ .hero{display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem}</style>
+</head>
+<body>
+<main class="wrap" style="max-width:52rem">
+  <p style="margin:0 0 1rem"><a href="./" style="color:#fbbf24">← Selenic Chronicle reader</a></p>
+  <div class="hero"><svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="width:56px !important;height:56px !important;min-width:56px !important;max-width:56px !important;display:block !important;flex:none !important;margin:0 !important;padding:0 !important;border:0 !important;background:none !important"><circle cx="32" cy="32" r="29" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2.5" opacity="0.85"/><circle cx="32" cy="32" r="24" fill="#0F172A" stroke="#FBBF24" stroke-width="1.75"/><line x1="32" y1="3" x2="32" y2="9" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/><line x1="32" y1="55" x2="32" y2="61" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="32" x2="9" y2="32" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/><line x1="55" y1="32" x2="61" y2="32" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/><path d="M21 21L32 44L43 21" stroke="#FBBF24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="25" r="3.2" fill="#38BDF8"/></svg><div><h1 style="font-size:1.6rem">How VIGOR-AI helps</h1>
+    <p class="sub">Selenic Chronicle · computational manuscript analysis</p></div></div>
+  <section class="card" aria-label="What VIGOR-AI does"><ul class="points"><li class=""><h2>Holds what it is not sure of</h2><p>When a glyph does not clearly fit one of the 43 chart shapes, VIGOR-AI holds it for a person to check, with the ink crop beside it, instead of guessing.</p></li><li class=""><h2>Never overwrites confirmed work</h2><p>Readings a person has confirmed are protected. Tests and development run read-only, so they cannot change confirmed transcriptions.</p></li><li class=""><h2>Anchored to the manuscript scan</h2><p>Every glyph is traced back to its exact place on the manuscript scan, examined at up to 16× magnification.</p></li><li class=""><h2>Certified by the transcription database, not by the AI</h2><p>VIGOR-AI proposes; the VIGOR transcription database (VCT) alone certifies a reading.</p></li></ul>
+    <p class="status">VIGOR-AI is in validation. On the current test pages, 89.8% of the glyphs it accepts are correct; the target before release is 95%. A blind test on held-back pages, read by an independent observer, comes before release.</p></section>
+</main>
+<footer><nav aria-label="Legal" style="margin-bottom:.4rem"><a href="terms.html" style="color:#fbbf24;margin:0 .5rem">Terms</a><a href="privacy.html" style="color:#fbbf24;margin:0 .5rem">Privacy</a><a href="refunds.html" style="color:#fbbf24;margin:0 .5rem">Refunds</a></nav>© Selenic Chronicle Ltd. All rights reserved. · <a href="mailto:hello@selenicchronicle.com" style="color:#fbbf24">hello@selenicchronicle.com</a></footer>
+</body></html>

@@ -118,7 +118,9 @@ def check_page(root, name, errors):
         target, _, anchor = value.partition("#")
         target = target.split("?")[0]
         if target:
-            if not os.path.exists(os.path.normpath(os.path.join(root, target))):
+            path = os.path.normpath(os.path.join(root, target))
+            # GitHub Pages and Cloudflare serve page.html at /page, so an extensionless link counts if page.html exists
+            if not os.path.exists(path) and not (not os.path.splitext(target)[1] and os.path.isfile(path + ".html")):
                 errors.append(f"{name}:{line}: {attr}={value!r} points to a file that doesn't exist")
         elif anchor and anchor not in seen:
             errors.append(f"{name}:{line}: {attr}={value!r} points to an id that doesn't exist")

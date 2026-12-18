@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voynich Decipherment Prize Rules — Selenic Chronicle</title>
+  <meta name="description" content="Rules of the Voynich Decipherment Prize: how the fund grows, how to enter and how claims are verified." />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <meta property="og:image" content="https://selenicchronicle.com/images/selenic-chronicle-logo.jpg" />
+  <style>
+    :root {
+      --bg-parchment: #f6f1e7;
+      --bg-surface: #fffdf9;
+      --ink-primary: #1c1917;
+      --ink-secondary: #57534e;
+      --border-hairline: #dfd5c3;
+      --accent-brass: #8a5a1e;
+      --accent-brass-soft: #f5ebd8;
+      --radius-card: 14px;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #fbf8f1 0%, var(--bg-parchment) 65%);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .doc { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent-brass);
+    }
+    .eyebrow a { color: inherit; text-decoration: none; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.7rem, 4vw, 2.2rem); margin: 6px 0 4px; }
+    h2 { font-family: var(--font-serif); font-size: 1.25rem; margin: 28px 0 8px; }
+    .meta { color: var(--ink-secondary); font-size: 0.9rem; margin: 0 0 18px; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card); padding: 8px 22px 22px;
+    }
+    p, li { font-size: 0.97rem; }
+    a { color: var(--accent-brass); }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--border-hairline); }
+    th { font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    footer { margin-top: 24px; font-size: 0.85rem; color: var(--ink-secondary); }
+    footer a { margin-right: 14px; }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="eyebrow"><a href="./"><img src="images/selenic-chronicle-seal.jpg" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:8px" />Selenic Chronicle</a></div>
+    <h1>Voynich Decipherment Prize Rules</h1>
+    <p class="meta">Last updated: 18 December 2026</p>
+    <article class="card">
+
+      <h2>1. Who runs the prize</h2>
+      <p>The Voynich Decipherment Prize (the "Prize") is run by SELENIC CHRONICLE LIMITED, a private
+      limited company registered in England and Wales, company number 17602044 ("we", "us").
+      Contact: <a href="mailto:hello@selenicchronicle.com">hello@selenicchronicle.com</a>.</p>
+
+      <h2>2. The fund</h2>
+      <ul>
+        <li>We set aside <strong>10% of our gross subscription revenue</strong> for the Prize.
+        Gross subscription revenue means the subscription prices subscribers pay, excluding VAT
+        and sales tax and before Paddle's fees, less refunds and chargebacks.</li>
+        <li>The fund grows from subscription payments received from 25 December 2026. It is held
+        as a reserve in our accounts and recorded in a dedicated ledger.</li>
+        <li>Each month we publish the fund's running total on this page, with a SHA-256 hash of the
+        published record so anyone can check it hasn't been changed later.</li>
+        <li>Until a claim succeeds, the fund keeps growing. The first monthly total will be
+        published in January 2027.</li>
+      </ul>
+
+      <h2>3. Who can enter</h2>
+      <ul>
+        <li>Anyone aged 18 or over, individually or as a team, except our directors, employees,
+        contractors and reviewers, and their households.</li>
+        <li><strong>You don't need a subscription or any payment to enter.</strong> Subscribing
+        doesn't improve your chances.</li>
+        <li>You can't enter or be paid where the law, or UK or international sanctions, don't
+        allow it.</li>
+      </ul>
+
+      <h2>4. What counts as a decipherment</h2>
+      <p>A method that turns the manuscript's text into meaningful language, by fixed rules that
+      anyone can run, and that works on text it was not tuned on. A reading of selected words or
+      lines, or a method that needs a person's judgement at each step, doesn't qualify.</p>
+
+      <h2>5. How to claim: the four gates</h2>
+      <p><strong>Gate 1: Sealed priority claim.</strong> Before you reveal any of your method, publish
+      the SHA-256 hash of your complete method bundle somewhere public and timestamped (for example,
+      a public repository commit or a timestamping service), then email us the hash and where you
+      published it. Your priority date is the date the hash first appeared publicly. The bundle
+      must contain:</p>
+      <ul>
+        <li>code that runs offline and gives the same output every time, in a common language such
+        as Python, C++ or Rust;</li>
+        <li>a machine-readable specification of your mapping, grammar and vocabulary; and</li>
+        <li>the published transcription scheme your method reads (for example EVA), declared before
+        any evaluation.</li>
+      </ul>
+      <p><strong>Gate 2: Calibration and sealed test pages.</strong> We tell you which manuscript pages
+      you may use to tune your method. Your method is then run, unchanged, on test pages we keep
+      sealed until evaluation.</p>
+      <p><strong>Gate 3: Blind scoring against controls.</strong> The output is scored on each part of
+      the text separately (including the two main "languages" of the manuscript and its labels) and
+      compared with the same method run on shuffled and random control texts and with genuine
+      medieval texts. To pass, your results must beat the controls with a statistical significance
+      of p &lt; 0.0001.</p>
+      <p><strong>Gate 4: Reproducibility.</strong> Two independent runs, with different random seeds and
+      input orders, must give the same results.</p>
+
+      <h2>6. Decision</h2>
+      <p>We assess claims with independent reviewers we appoint, who are bound by confidentiality.
+      We aim to acknowledge a claim within 30 days and will tell you the result of each gate in
+      writing, with reasons. Our decision on whether a claim passes is final, subject to your rights
+      under the law. If more than one claim passes, the one with the earliest priority date wins.</p>
+
+      <h2>7. Payment</h2>
+      <p>The winner receives the fund's total at the date their claim passes Gate 4, paid in euros.
+      Before payment we must verify your identity, check sanctions lists and meet any tax
+      obligations. You are responsible for any tax due on the Prize where you live.</p>
+
+      <h2>8. Your work</h2>
+      <p>You keep ownership of your method. By entering, you allow us and our reviewers to copy and
+      run your bundle to assess it. We keep your bundle confidential until the result, except its
+      hash. We will only publish your name or method with your permission.</p>
+
+      <h2>9. Your data</h2>
+      <p>We use the details you give us to assess your claim and, if you win, to pay you and carry
+      out the checks above. See our <a href="privacy.html">privacy policy</a>.</p>
+
+      <h2>10. Changes and law</h2>
+      <p>We may update these rules and will show the date above. A change won't apply to a claim
+      whose hash was published before the change, unless it helps you. These rules are governed by
+      the law of England and Wales.</p>
+    </article>
+    <footer>
+      <a href="./">Reader</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="prize.html">Prize</a>
+      <div>Our order process is conducted by our online reseller Paddle.com, the Merchant of Record for all our orders.</div>
+      <div>© 2026 Selenic Chronicle Ltd. All rights reserved.<br>Selenic Chronicle Limited · Registered in England and Wales, company number 17602044</div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -17,7 +17,7 @@ Free folio previews are part of the page. Everything else comes from the Selenic
 ## Editing
 
 - Open `index.html` in a browser to preview it. Without the API, signing in falls back to the free tier.
-- `terms.html`, `privacy.html` and `refunds.html` are the legal pages. They're linked from the page footer and are required for Paddle's website approval.
+- `terms.html`, `privacy.html`, `refunds.html` and `prize.html` (Voynich Decipherment Prize rules) are the legal pages. They're linked from the page footer and are required for Paddle's website approval.
 - The page loads Paddle.js only when the API reports billing is configured.
 - `africabusinessagent-prog.github.io` and `selenic-chronicle-web` hold identical copies of this site. Make each change in both until one is retired.
 

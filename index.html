@@ -452,6 +452,7 @@
         <button class="sc-btn sc-btn-secondary" id="sc-signout-btn" type="button" hidden>Sign out</button>
         <button class="sc-btn sc-btn-secondary" id="sc-export-btn" type="button" hidden>Download my data</button>
         <button class="sc-btn sc-btn-secondary" id="sc-delete-btn" type="button" hidden>Delete account</button>
+        <button class="sc-btn sc-btn-secondary" id="sc-explorer-btn" type="button" hidden>Open Explorer</button>
       </form>
       <div class="sc-status-row">
         <span id="sc-status-message" role="status">Browse open folio summaries on Free, or sign in with your €6.99/month subscription email.</span>
@@ -723,6 +724,7 @@
       document.getElementById("sc-signout-btn").hidden = !signedIn;
       document.getElementById("sc-delete-btn").hidden = !signedIn;
       document.getElementById("sc-export-btn").hidden = !signedIn;
+      document.getElementById("sc-explorer-btn").hidden = !isSubscriber;
       document.getElementById("sc-manage-btn").hidden = !(signedIn && currentEntitlement.can_manage_billing);
 
       const metaEl = document.getElementById("sc-period-meta");
@@ -947,6 +949,9 @@
       document.getElementById("sc-delete-btn").addEventListener("click", deleteAccount);
       document.getElementById("sc-export-btn").addEventListener("click", downloadMyData);
       document.getElementById("sc-manage-btn").addEventListener("click", openBillingPortal);
+      document.getElementById("sc-explorer-btn").addEventListener("click", () => {
+        window.location.href = "explorer.html";
+      });
 
       document.getElementById("sc-signout-btn").addEventListener("click", () => {
         input.value = "";

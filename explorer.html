@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selenic Explorer</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #f6f3ea; color: #17212b; }
+    main { max-width: 960px; margin: 0 auto; padding: 24px; }
+    .panel { background: white; border: 1px solid #d7d1c2; border-radius: 12px; padding: 16px; margin: 12px 0; }
+    input, button { font: inherit; padding: 10px; }
+    button { cursor: pointer; }
+    .notice { color: #4c5d6b; }
+    .project { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="index.html">&larr; Selenic Chronicle</a></p>
+    <h1>Selenic Explorer</h1>
+    <p class="notice">Private subscriber research. Subscriber hypotheses are separate from authoritative VIGOR readings.</p>
+    <div id="gate" class="panel" role="status">Checking subscription…</div>
+    <div id="workspace" hidden>
+      <div class="panel">
+        <label>Private project name
+          <input id="title" type="text" maxlength="255">
+        </label>
+        <button id="create" type="button">Create project</button>
+      </div>
+      <div id="projects"></div>
+    </div>
+  </main>
+  <script>
+    const API = "https://selenic-chronicle-api-537206536944.europe-west2.run.app";
+    const SESSION_KEY = "selenic_chronicle_session";
+    function session() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_) { return null; }
+    }
+    async function api(path, options = {}) {
+      const current = session();
+      if (!current || !current.token) throw new Error("Sign in on Selenic Chronicle before opening Explorer.");
+      const response = await fetch(API + path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + current.token,
+          ...(options.headers || {})
+        }
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Explorer request failed.");
+      return body;
+    }
+    async function loadProjects() {
+      const projects = await api("/api/v1/explorer/projects");
+      const root = document.getElementById("projects");
+      root.replaceChildren();
+      for (const project of projects) {
+        const panel = document.createElement("div");
+        panel.className = "panel project";
+        const label = document.createElement("div");
+        label.textContent = project.title + " · " + project.sourceId;
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".pdf,.jpg,.jpeg,.png,.tif,.tiff";
+        input.addEventListener("change", () => importDocument(project.id, input.files[0]));
+        panel.append(label, input);
+        root.append(panel);
+      }
+    }
+    async function importDocument(projectId, file) {
+      if (!file) return;
+      if (file.size > 25 * 1024 * 1024) throw new Error("Document exceeds the 25 MB import limit.");
+      const bytes = await file.arrayBuffer();
+      let binary = "";
+      const chunk = new Uint8Array(bytes);
+      for (let i = 0; i < chunk.length; i += 8192) {
+        binary += String.fromCharCode(...chunk.subarray(i, i + 8192));
+      }
+      await api("/api/v1/explorer/imports", {
+        method: "POST",
+        body: JSON.stringify({
+          project_id: projectId,
+          content_base64: btoa(binary),
+          display_name: file.name
+        })
+      });
+      await api("/api/v1/explorer/projects/" + encodeURIComponent(projectId) + "/checkpoints", {
+        method: "POST",
+        body: JSON.stringify({ state: { lastAction: "document_imported", source: "website" } })
+      });
+      document.getElementById("gate").textContent = "Document imported and checkpoint saved privately.";
+    }
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const feature = await api("/api/v1/explorer/feature-map");
+        if (!feature.active) throw new Error("Explorer requires an active subscription.");
+        document.getElementById("gate").textContent = "Explorer active · " + feature.tier;
+        document.getElementById("workspace").hidden = false;
+        await loadProjects();
+        document.getElementById("create").addEventListener("click", async () => {
+          const title = document.getElementById("title").value.trim();
+          if (!title) return;
+          await api("/api/v1/explorer/projects", { method: "POST", body: JSON.stringify({ title }) });
+          document.getElementById("title").value = "";
+          await loadProjects();
+        });
+      } catch (error) {
+        document.getElementById("gate").textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>

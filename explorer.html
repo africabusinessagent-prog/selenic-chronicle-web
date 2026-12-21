@@ -61,6 +61,15 @@
         panel.className = "panel project";
         const label = document.createElement("div");
         label.textContent = project.title + " · " + project.sourceId;
+        try {
+          const checkpoints = await api("/api/v1/explorer/projects/" + encodeURIComponent(project.id) + "/checkpoints");
+          if (checkpoints.length) {
+            label.textContent += " · Resume rev " + checkpoints[0].revision +
+              " · " + (checkpoints[0].state.lastAction || "saved checkpoint");
+          }
+        } catch (_) {
+          label.textContent += " · Checkpoint read unavailable";
+        }
         const input = document.createElement("input");
         input.type = "file";
         input.accept = ".pdf,.jpg,.jpeg,.png,.tif,.tiff";

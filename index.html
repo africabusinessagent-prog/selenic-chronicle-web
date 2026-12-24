@@ -496,10 +496,9 @@
           <p class="sc-upsell-copy">
             Unlock full line-by-line VIGOR candidate envelopes, structural hypotheses across 15th-century script traditions, and comparative folio annotations by signing in above with your subscription email.
           </p>
-          <div class="sc-billing-row" id="sc-subscribe-row" hidden>
-            <button class="sc-btn" id="sc-subscribe-btn" type="button">Subscribe · €6.99/month</button>
-            <span class="sc-billing-note">Secure checkout by Paddle, our reseller. Cancel anytime. 14-day refunds.
-              By subscribing you agree to our <a href="terms.html">Terms</a> and <a href="refunds.html">Refund Policy</a>.</span>
+          <div class="sc-billing-row" id="sc-subscribe-row">
+            <span class="sc-billing-note"><strong>Opening soon.</strong> New subscriptions are not open yet.
+              Existing subscribers can sign in above as usual.</span>
           </div>
         </div>
 
@@ -761,6 +760,8 @@
       }
     }
 
+    // New subscriptions are paused until launch. Paddle still loads so existing
+    // subscribers' payment links keep working.
     async function setupBilling() {
       try {
         const config = await api("/api/v1/billing/config");
@@ -769,27 +770,9 @@
         if (config.environment === "sandbox") window.Paddle.Environment.set("sandbox");
         window.Paddle.Initialize({ token: config.client_token, eventCallback: onPaddleEvent });
         billingConfig = config;
-        document.getElementById("sc-subscribe-row").hidden = false;
       } catch (_err) {
-        // Checkout unavailable: the Subscribe button stays hidden.
+        // Paddle unavailable: nothing to show.
       }
-    }
-
-    function checkoutEmail() {
-      if (currentEntitlement.email) return currentEntitlement.email;
-      const input = document.getElementById("sc-email-input");
-      const value = input.value.trim().toLowerCase();
-      return value && input.checkValidity() ? value : null;
-    }
-
-    function openCheckout() {
-      if (!billingConfig || !window.Paddle) return;
-      const email = checkoutEmail();
-      window.Paddle.Checkout.open({
-        items: [{ priceId: billingConfig.price_id, quantity: 1 }],
-        ...(email ? { customer: { email } } : {}),
-        settings: { displayMode: "overlay", theme: "light" }
-      });
     }
 
     async function openBillingPortal() {
@@ -946,7 +929,6 @@
         requestSignInLink(input.value);
       });
 
-      document.getElementById("sc-subscribe-btn").addEventListener("click", openCheckout);
       document.getElementById("sc-delete-btn").addEventListener("click", deleteAccount);
       document.getElementById("sc-export-btn").addEventListener("click", downloadMyData);
       document.getElementById("sc-manage-btn").addEventListener("click", openBillingPortal);

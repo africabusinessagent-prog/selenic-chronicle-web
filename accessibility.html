@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accessibility — Selenic Chronicle</title>
+  <meta name="description" content="How accessible Selenic Chronicle is, known problems, and how to get help." />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <meta property="og:image" content="https://selenicchronicle.com/images/selenic-chronicle-logo.jpg" />
+  <style>
+    :root {
+      --bg-parchment: #f6f1e7;
+      --bg-surface: #fffdf9;
+      --ink-primary: #1c1917;
+      --ink-secondary: #57534e;
+      --border-hairline: #dfd5c3;
+      --accent-brass: #8a5a1e;
+      --accent-brass-soft: #f5ebd8;
+      --radius-card: 14px;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #fbf8f1 0%, var(--bg-parchment) 65%);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .doc { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent-brass);
+    }
+    .eyebrow a { color: inherit; text-decoration: none; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.7rem, 4vw, 2.2rem); margin: 6px 0 4px; }
+    h2 { font-family: var(--font-serif); font-size: 1.25rem; margin: 28px 0 8px; }
+    .meta { color: var(--ink-secondary); font-size: 0.9rem; margin: 0 0 18px; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card); padding: 8px 22px 22px;
+    }
+    p, li { font-size: 0.97rem; }
+    a { color: var(--accent-brass); }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--border-hairline); }
+    th { font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    footer { margin-top: 24px; font-size: 0.85rem; color: var(--ink-secondary); }
+    footer a { margin-right: 14px; }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="eyebrow"><a href="./"><img src="images/selenic-chronicle-seal.jpg" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:8px" />Selenic Chronicle</a></div>
+    <h1>Accessibility</h1>
+    <p class="meta">Last updated: 24 December 2026</p>
+    <article class="card">
+
+      <h2>Our aim</h2>
+      <p>We want as many people as possible to be able to use Selenic Chronicle. We are working towards
+      level AA of the Web Content Accessibility Guidelines (WCAG) 2.2. We don't yet claim to meet it in
+      full.</p>
+
+      <h2>How we checked</h2>
+      <p>On 24 December 2026 we ran an automated check (axe-core) on our public web pages at phone and
+      desktop sizes. Automated checks find only some problems. We have not yet had an independent audit,
+      or tested with people who use screen readers or other assistive technology.</p>
+
+      <h2>Known problems</h2>
+      <ul>
+        <li>The "Powered by VIGOR-AI" badge on the reader page keeps its own text spacing, so it doesn't
+        follow spacing settings you choose in your browser.</li>
+        <li>The Voynich manuscript is handwritten in an unread script, so a text description can't fully
+        stand in for the original page.</li>
+        <li>Checkout and the billing portal are run by Paddle. We don't control how accessible they are,
+        but tell us if they stop you subscribing or cancelling and we will help.</li>
+      </ul>
+
+      <h2>Tell us about a problem</h2>
+      <p>If something is hard to use, or you need one of our pages in another format, email
+      <a href="mailto:hello@selenicchronicle.com">hello@selenicchronicle.com</a>. Tell us the page, what went wrong, and the device or assistive technology you use.</p>
+    </article>
+    <footer>
+      <a href="./">Reader</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="prize.html">Prize</a><a href="accessibility.html">Accessibility</a>
+      <div>Our order process is conducted by our online reseller Paddle.com, the Merchant of Record for all our orders.</div>
+      <div>© 2026 Selenic Chronicle Ltd. All rights reserved.<br>Selenic Chronicle Limited · Registered in England and Wales, company number 17602044</div>
+    </footer>
+  </div>
+</body>
+</html>

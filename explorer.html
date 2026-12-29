@@ -12,7 +12,12 @@
     input, button { font: inherit; padding: 10px; }
     button { cursor: pointer; }
     .notice { color: #4c5d6b; }
-    .project { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .project [role=status], #create-message { flex-basis: 100%; margin: 0; }
+    .project [role=status]:empty, #create-message:empty { display: none; }
+    .project input { max-width: 100%; box-sizing: border-box; }
+    #title { max-width: 100%; box-sizing: border-box; }
+    .problem { color: #8f2f36; }
+    .project { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
   </style>
 </head>
 <body>
@@ -32,6 +37,7 @@
           <input id="title" type="text" maxlength="255">
         </label>
         <button id="create" type="button">Create project</button>
+        <p id="create-message" role="status"></p>
       </div>
       <div id="projects"></div>
     </div>
@@ -46,17 +52,29 @@
     async function api(path, options = {}) {
       const current = session();
       if (!current || !current.token) throw new Error("Sign in on Selenic Chronicle before opening Explorer.");
-      const response = await fetch(API + path, {
+      const request = {
         ...options,
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + current.token,
           ...(options.headers || {})
         }
-      });
+      };
+      let response;
+      try {
+        response = await fetch(API + path, request);
+      } catch (_) {
+        const lost = new Error("No answer from the service. Check your connection and try again.");
+        lost.unknown = true; // it may have arrived
+        throw lost;
+      }
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body.detail || "Explorer request failed.");
+      if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Explorer request failed.");
       return body;
+    }
+    function say(element, text, problem = false) {
+      element.textContent = text;
+      element.classList.toggle("problem", problem);
     }
     async function loadProjects() {
       const projects = await api("/api/v1/explorer/projects");
@@ -69,14 +87,28 @@
         label.textContent = project.title + " · " + project.sourceId;
         const input = document.createElement("input");
         input.type = "file";
+        input.setAttribute("aria-label", "Import a document into " + project.title);
+        const message = document.createElement("p");
+        message.setAttribute("role", "status");
         input.accept = ".pdf,.jpg,.jpeg,.png,.tif,.tiff";
-        input.addEventListener("change", () => importDocument(project.id, input.files[0]));
-        panel.append(label, input);
+        input.addEventListener("change", async () => {
+          const file = input.files[0];
+          if (!file) return;
+          input.disabled = true;
+          say(message, "Importing " + file.name + "…");
+          try {
+            say(message, await importDocument(project.id, file));
+          } catch (error) {
+            say(message, file.name + (error.unknown ? " may not have been imported. " : " was not imported. ") + error.message, true);
+          }
+          input.disabled = false;
+          input.value = ""; // so the same file can be chosen again
+        });
+        panel.append(label, input, message);
         root.append(panel);
       }
     }
     async function importDocument(projectId, file) {
-      if (!file) return;
       if (file.size > 25 * 1024 * 1024) throw new Error("Document exceeds the 25 MB import limit.");
       const bytes = await file.arrayBuffer();
       let binary = "";
@@ -92,11 +124,15 @@
           display_name: file.name
         })
       });
-      await api("/api/v1/explorer/projects/" + encodeURIComponent(projectId) + "/checkpoints", {
-        method: "POST",
-        body: JSON.stringify({ state: { lastAction: "document_imported", source: "website" } })
-      });
-      document.getElementById("gate").textContent = "Document imported and checkpoint saved privately.";
+      try {
+        await api("/api/v1/explorer/projects/" + encodeURIComponent(projectId) + "/checkpoints", {
+          method: "POST",
+          body: JSON.stringify({ state: { lastAction: "document_imported", source: "website" } })
+        });
+      } catch (error) {
+        return "Document imported privately, but the checkpoint was not saved. " + error.message;
+      }
+      return "Document imported and checkpoint saved privately.";
     }
     window.addEventListener("DOMContentLoaded", async () => {
       try {
@@ -107,10 +143,20 @@
         await loadProjects();
         document.getElementById("create").addEventListener("click", async () => {
           const title = document.getElementById("title").value.trim();
-          if (!title) return;
-          await api("/api/v1/explorer/projects", { method: "POST", body: JSON.stringify({ title }) });
+          const message = document.getElementById("create-message");
+          if (!title) return say(message, "Give the project a name first.", true);
+          say(message, "");
+          try {
+            await api("/api/v1/explorer/projects", { method: "POST", body: JSON.stringify({ title }) });
+          } catch (error) {
+            return say(message, (error.unknown ? "The project may not have been created. " : "The project was not created. ") + error.message, true);
+          }
           document.getElementById("title").value = "";
-          await loadProjects();
+          try {
+            await loadProjects();
+          } catch (error) {
+            say(message, "The project was created, but the list could not be refreshed. " + error.message, true);
+          }
         });
       } catch (error) {
         document.getElementById("gate").textContent = error.message;

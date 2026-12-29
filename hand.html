@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Hand | Selenic Chronicle</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;--paper:#f6f3ea;--ink:#24271f;--muted:#615c50;--line:#d8d0bf;--gold:#7b511d;--card:#fffefb;--blue:#25566b;--red:#8f2f36}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{max-width:1180px;margin:auto;padding:clamp(12px,2vw,30px)}
+a{color:#68451a}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.15;margin:.2em 0 .5em}
+h1{font-size:clamp(1.8rem,3.4vw,2.6rem)}h2{font-size:1.35rem}h3{font-size:1.1rem;margin-top:1.1em}
+p{margin:.3em 0 .7em}
+.muted{color:var(--muted);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;min-width:0}
+button,input,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--card)}
+button{cursor:pointer;min-height:44px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+:is(button,input,textarea,a,.tile):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:block;font-weight:600;margin:.6em 0 .3em}
+textarea{width:100%;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pages{display:flex;flex-wrap:wrap;gap:8px}#go{margin-top:12px}#lines{margin-top:12px}
+.pages button{text-align:left}
+.pages span{display:block;font-size:.85rem;color:var(--muted)}
+[aria-current=true]{border-color:var(--gold);background:#f1e7d2}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.row{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.row>button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.row span{display:block;font-size:.85rem;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.tile{display:grid;justify-items:center;gap:2px;padding:6px;min-width:56px}
+.tile.held{border-color:var(--red)}
+.tile strong{font-size:1.15rem}.tile small{font-size:.8rem}
+canvas{image-rendering:pixelated;max-width:100%}
+#letter canvas{display:block;margin:0 auto 8px;max-height:260px}
+.reading{text-align:center}.reading strong{font-size:2rem;display:block;line-height:1.2}
+.choice{display:grid;grid-template-columns:36px minmax(0,1fr) 52px;gap:8px;align-items:center;margin:4px 0}
+.choice i{display:block;height:8px;background:var(--blue);border-radius:4px;min-width:1px}
+.choice b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.alphabet{display:flex;flex-wrap:wrap;gap:4px}
+.alphabet button{min-width:44px;padding:6px 8px}
+.alphabet [aria-pressed=true]{border-color:var(--blue);background:#e0eef1;font-weight:700}
+.error{background:#f8e5e5;border:1px solid var(--red);border-radius:8px;padding:10px}
+ul{padding-left:1.1em;margin:.3em 0}li{margin:.35em 0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html">Selenic Chronicle</a></nav>
+<h1>The Hand</h1>
+<p class="muted">For approved contributors. What the Eye measured and the Brain said about each letter, and a way to ask them to look again. Nothing here is certified until VCT certifies it.</p>
+<div id="say" class="card" role="status">Checking your sign-in…</div>
+<div id="work" hidden>
+  <section class="card" aria-labelledby="pages-title">
+    <h2 id="pages-title">Pages</h2>
+    <div class="pages" id="pages"></div>
+    <form class="bar" id="go"><label for="number">Atlas page</label><input id="number" type="number" min="1" max="214" required><button>Open</button></form>
+  </section>
+  <div class="split" id="split" hidden>
+    <section class="card" aria-labelledby="page-title">
+      <h2 id="page-title" tabindex="-1"></h2>
+      <p id="coverage"></p>
+      <div class="bar"><button id="read-page" type="button">Ask the Eye and the Brain to read this page</button><button id="refresh" type="button">Refresh</button></div>
+      <div id="lines"></div>
+      <h3 id="requests-title" hidden>Requests</h3>
+      <ul id="requests"></ul>
+    </section>
+    <div>
+      <section class="card" id="line" aria-labelledby="line-title" hidden>
+        <h2 id="line-title" tabindex="-1"></h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+      <section class="card" id="letter" aria-labelledby="letter-title" hidden>
+        <h2 id="letter-title" tabindex="-1"></h2>
+        <div id="account"></div>
+        <form id="ask">
+          <h3>Ask the Hand</h3>
+          <div class="bar" id="commands"></div>
+          <div id="reading" hidden>
+            <p class="muted">The owner's reading replaces the Brain's and teaches it. Anyone else's is kept as a note.</p>
+            <div class="alphabet" id="alphabet" role="group" aria-label="Letter"></div>
+          </div>
+          <label for="why">Why</label><textarea id="why" rows="2" maxlength="500" required></textarea>
+          <button class="primary" id="send">Send</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+"use strict";
+const API_BASE = "https://selenic-chronicle-api-537206536944.europe-west2.run.app";
+const SESSION_KEY = "selenic_chronicle_session", KEPT_KEY = "selenic_hand_requests";
+const $ = id => document.getElementById(id);
+const el = (tag, text, props = {}) => { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; };
+const at = { page: null, line: null, letter: null, command: null, value: null, turn: 0, lineTurn: 0 };
+let alphabet = [];
+
+class Failure extends Error { constructor(status, message) { super(message); this.status = status; this.later = !status || status === 401 || status === 429 || status >= 500; } }
+
+function session() {
+  try { const s = JSON.parse(localStorage.getItem(SESSION_KEY)); return s?.token && new Date(s.expiresAt) > new Date() ? s : null; } catch (_) { return null; }
+}
+async function api(path, body, s = session()) {
+  if (!s) throw new Failure(401, "Sign in on Selenic Chronicle first, then open this page again.");
+  let r;
+  try {
+    r = await fetch(API_BASE + "/api/v1/hand" + path, { method: body ? "POST" : "GET", cache: "no-store",
+      headers: { "Authorization": "Bearer " + s.token, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) });
+  } catch (_) { throw new Failure(0, "No connection to the service."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) throw new Failure(r.ok ? 502 : r.status, r.status === 401 ? "Your sign-in has expired. Sign in on Selenic Chronicle again." : typeof j?.detail === "string" ? j.detail : "The service could not answer. Try again.");
+  return j;
+}
+function say(text, bad) { $("say").textContent = text; $("say").className = bad ? "error card" : "card"; $("say").hidden = !text; }
+async function guard(f) { try { await f(); } catch (e) { say(e.message, true); } }
+
+// Requests stay in this browser until the service confirms them. The id stays the same, so sending twice does it once.
+// The person is part of the key, and one sign-in is held for the whole send, so a request never goes in someone else's name.
+const person = s => { try { return JSON.parse(atob(s.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub.toLowerCase(); } catch (_) { return ""; } };
+const keptKey = s => KEPT_KEY + ":" + person(s);
+const kept = s => { try { return JSON.parse(localStorage.getItem(keptKey(s))) || []; } catch (_) { return []; } };
+const keep = (s, rows) => { try { rows.length ? localStorage.setItem(keptKey(s), JSON.stringify(rows)) : localStorage.removeItem(keptKey(s)); return true; } catch (_) { return false; } };
+const drop = (s, id) => keep(s, kept(s).filter(r => r.requestId !== id));
+async function send(s, row) {
+  try { await api("/requests", row, s); } catch (e) { if (!e.later) drop(s, row.requestId); throw e; }
+  drop(s, row.requestId);
+}
+async function ask(request) {
+  const s = session();
+  const row = { requestId: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), ...request };
+  if (!s || !person(s)) throw new Failure(401, "Sign in on Selenic Chronicle first, then open this page again.");
+  const safe = keep(s, [...kept(s), row]);
+  try { await send(s, row); return "Sent. The Hand will answer when it next looks."; }
+  catch (e) { if (e.later && safe) return e.message + " The request is kept in this browser and will be sent when you open this page again."; throw e; }
+}
+async function sendKept() {
+  const problems = [], s = session();
+  if (!s || !person(s)) return problems;
+  for (const row of kept(s)) {
+    if (person(session()) !== person(s)) break;      // someone else signed in meanwhile; the rest stay with the first person
+    try { await send(s, row); } catch (e) { if (e.later) break; problems.push("A request was not accepted: " + e.message); }
+  }
+  return problems;
+}
+
+const pageName = n => "P" + String(n).padStart(3, "0");
+const percent = p => typeof p === "number" ? (p * 100).toFixed(p >= .1 ? 0 : 1) + "%" : "–";
+const name = v => v ?? "?";
+const standing = l => l.state === "HOLD" ? "Held for review" : l.by === "owner" ? "Owner's reading, not certified" : "Provisional, not certified";
+const COMMANDS = { correct: "Reading", hold: "Hold", release: "Lift hold", look_again: "Look again", read_line: "Read line", read_page: "Read page" };
+const STATES = { waiting: "waiting for the Hand", done: "done", noted: "kept as a note", refused: "not done", failed: "could not be done" };
+
+// The original pixels, with the letter's own box marked. Drawn once the picture has loaded.
+function ink(crop, height) {
+  if (!crop) return el("span", "no picture", { className: "muted" });
+  const k = Math.max(1, Math.round(height / crop.height)), c = el("canvas", null, { width: crop.width * k, height: crop.height * k }), i = new Image();
+  c.setAttribute("role", "img"); c.setAttribute("aria-label", "Original ink");
+  i.onload = () => { const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, c.width, c.height);
+    const [a, b, x, y] = crop.letter_box.map(v => v * k); g.strokeStyle = "#d35400"; g.lineWidth = Math.max(1, k / 2); g.strokeRect(a, b, x - a, y - b); };
+  i.src = "data:image/png;base64," + crop.png_base64;
+  return c;
+}
+
+async function overview() {
+  const problems = await sendKept(), o = await api("");
+  alphabet = o.alphabet.map(a => a.vigor);
+  $("work").hidden = false;
+  $("pages").replaceChildren(...o.pages.map(p => {
+    const b = el("button", pageName(p.page), { type: "button", onclick: () => guard(() => openPage(p.page, true)) });
+    b.append(el("span", `${p.letters} letters, ${p.held} held`)); b.dataset.page = p.page; return b;
+  }));
+  if (!o.pages.length) $("pages").append(el("p", "The Hand has not sent any page yet."));
+  say(problems.join(" "), problems.length > 0);
+}
+
+async function openPage(n, focus) {
+  const turn = ++at.turn, d = await api("/pages/" + n);
+  if (turn !== at.turn) return;                      // another page was opened meanwhile
+  if (at.page !== n) { at.line = at.letter = null; $("line").hidden = $("letter").hidden = true; }
+  at.page = n; $("split").hidden = false; $("page-title").textContent = "Page " + pageName(n);
+  for (const b of $("pages").querySelectorAll("button")) b.setAttribute("aria-current", String(+b.dataset.page === n));
+  const v = d.view, c = v?.coverage;
+  $("coverage").textContent = v ? `${c.completed} positions complete, ${c.unresolved} unresolved, ${c.skipped} skipped, ${c.unvisited} not read yet, of ${c.positions}.` + (v.paused || v.stopped ? " The Hand is paused; requests wait until it resumes." : "") : "The Hand has not read this page yet.";
+  $("lines").replaceChildren(...(v?.lines || []).map(q => {
+    const L = v.letters.filter(l => l.line === q.line), row = el("div", null, { className: "row" }), whole = q.read === q.positions;
+    const b = el("button", `Line ${q.line}` + (L.length ? ": " + L.map(l => name(l.vigor)).join(" ") : ""), { type: "button", disabled: !L.length, onclick: () => guard(() => openLine(q.line, true)) });
+    b.append(el("span", q.read ? `${q.read} of ${q.positions} positions read, ${q.held} held` : "Not read yet")); row.append(b);
+    if (!whole) { const r = el("button", "Read", { type: "button", onclick: () => guard(() => submit({ command: "read_line", page: n, line: q.line })) }); r.setAttribute("aria-label", `Ask the Eye and the Brain to read line ${q.line}`); row.append(r); }
+    return row;
+  }));
+  $("requests-title").hidden = !d.requests.length;
+  $("requests").replaceChildren(...d.requests.map(r => el("li", [[COMMANDS[r.command] || r.command, r.value, r.unit ? r.unit.split(":layout-v1:").pop() : r.line].filter(x => x != null).join(" "), `${r.mine ? "You" : "Another contributor"}: ${STATES[r.state] || r.state}`, r.answer].filter(Boolean).join(". "))));
+  if (focus) $("page-title").focus();
+}
+
+async function openLine(n, focus) {
+  const page = at.page, turn = ++at.lineTurn, d = await api(`/pages/${page}/lines/${n}`);
+  if (page !== at.page || turn !== at.lineTurn) return;      // another page or line was opened meanwhile
+  at.line = n; at.letter = null; $("letter").hidden = true; $("line").hidden = false; $("line-title").textContent = `Line ${n}`;
+  $("tiles").replaceChildren(...d.letters.map(l => {
+    const held = l.state === "HOLD", b = el("button", null, { type: "button", className: "tile" + (held ? " held" : ""), onclick: () => openLetter(l, b) });
+    b.setAttribute("aria-label", `${l.address}, ${name(l.vigor)}, ${standing(l)}`);
+    b.append(ink(l.evidence?.look?.crop, 60), el("strong", name(l.vigor))); if (held || l.by === "owner") b.append(el("small", held ? "held" : "owner")); return b;
+  }));
+  if (focus) $("line-title").focus();
+}
+
+const words = list => (list || []).map(x => x.words);
+function eyeLines(eye) {
+  const out = [], M = eye.measured;
+  M.forEach((m, i) => {
+    const piece = M.length > 1 ? `Piece ${i + 1}: ` : "";
+    out.push(`${piece}${m.height_px} pixels high, ${m.width_px} wide; stroke about ${m.stroke_px} pixels.`);
+    if (m.faint_fraction > 0) out.push(`${piece}${percent(m.faint_fraction)} of the ink is faint.`);
+    if (m.enclosed_clear_px > 0) out.push(`${piece}It encloses clear parchment.`);
+  });
+  const notes = [...new Set([...words(eye.edges), ...eye.not_whole.flatMap(words)])];
+  if (notes.length) out.push(`It ${notes.join("; it ")}.`);
+  return out;
+}
+function brainLines(b) {
+  const f = b.first_look, s = b.second_look, because = f.why ?? f.settled;
+  return [f.name == null ? `First look: no letter named${f.why ? ` (${f.why})` : ""}.` : `First look: ${f.family ?? f.name}, ${f.status === "BASKET" ? "put in its basket" : "held"}${because ? ` (${because})` : ""}.`,
+    ...(s ? [`Second look: ${s.proposed ?? "no letter"}, ${{ SUPPORT: "supported", DEFER: "not settled", CHALLENGE: "challenged" }[s.proposal] ?? String(s.proposal).toLowerCase()}.`, ...words(s.reasons).map(w => `Because ${w}.`), "The percentages are the Brain's own estimates, not proof."] : [b.note ?? "There was no second look."]),
+    ...b.against.map(a => `Disagrees with it: ${a.source}.`)];
+}
+
+function openLetter(l, tile) {
+  at.letter = l; at.value = null; const look = l.evidence?.look, box = $("account"), r = el("p", null, { className: "reading" });
+  for (const t of $("tiles").children) t.setAttribute("aria-current", String(t === tile));
+  $("letter").hidden = false; $("letter-title").textContent = l.address; r.append(el("strong", name(l.vigor)), standing(l)); if (l.held_because) r.append(el("br"), "Why it is held: " + l.held_because);
+  box.replaceChildren(ink(look?.crop, 220), r);
+  if (!look) box.append(el("p", "The Eye's and the Brain's account has not arrived for this letter."));
+  else {
+    box.append(el("h3", "What the Eye saw"), ...eyeLines(look.eye).map(t => el("p", t)), el("h3", "What the Brain said"), ...brainLines(look.brain).map(t => el("p", t)));
+    for (const c of look.brain.second_look?.candidates || []) { const d = el("div", null, { className: "choice" }), i = el("i"), w = el("div"); i.style.width = (c.probability || 0) * 100 + "%"; w.append(i); d.append(el("span", name(c.vigor)), w, el("b", percent(c.probability))); box.append(d); }
+  }
+  $("commands").replaceChildren(...["look_again", "correct", l.held_because ? "release" : "hold"].map(c => { const b = el("button", { look_again: "Look again", correct: "Give my reading", hold: "Hold", release: "Lift hold" }[c], { type: "button", onclick: () => choose(c) }); b.dataset.command = c; return b; }));
+  $("alphabet").replaceChildren(...alphabet.map(v => el("button", v, { type: "button", onclick: e => { at.value = v; for (const b of $("alphabet").children) b.setAttribute("aria-pressed", String(b === e.target)); ready(); } })));
+  $("why").value = ""; choose("look_again"); $("letter-title").focus();
+}
+function choose(c) { at.command = c; for (const b of $("commands").children) b.setAttribute("aria-current", String(b.dataset.command === c)); $("reading").hidden = c !== "correct"; ready(); }
+function ready() { $("send").disabled = !$("why").value.trim() || at.command === "correct" && !at.value; }
+
+async function submit(request) { const said = await ask(request); say(said); await openPage(at.page).catch(() => {}); }   // what was said about the request matters more than a failed refresh
+$("why").addEventListener("input", ready);
+$("ask").addEventListener("submit", e => { e.preventDefault(); guard(async () => {
+  const l = at.letter, why = $("why").value; $("send").disabled = true;
+  try { await submit({ command: at.command, unit: l.unit, event: l.event, why: why.trim(), ...(at.command === "correct" ? { value: at.value } : {}) }); if (at.letter === l && $("why").value === why) $("why").value = ""; } finally { ready(); }
+}); });
+$("go").addEventListener("submit", e => { e.preventDefault(); guard(() => openPage(+$("number").value, true)); });
+$("read-page").addEventListener("click", () => guard(() => submit({ command: "read_page", page: at.page })));
+$("refresh").addEventListener("click", () => guard(async () => { await openPage(at.page); if (at.line) await openLine(at.line); say("Up to date."); }));
+guard(overview);
+</script>
+</body>
+</html>

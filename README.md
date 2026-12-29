@@ -10,6 +10,7 @@ Free folio previews are part of the page. Everything else comes from the Selenic
 | Subscription status | `GET /api/v1/entitlements/me` |
 | Subscriber notes for each folio | `GET /api/v1/content/folios/{id}/notes` |
 | Subscribe (Paddle Checkout) and Manage subscription | `GET /api/v1/billing/config`, `POST /api/v1/billing/portal` |
+| The Hand (`hand.html`, approved contributors only; not linked from other pages) | `/api/v1/hand…` |
 | Download my data and Delete account | `GET /api/v1/account/export`, `POST /api/v1/account/delete` |
 
 **Paid content must never be added to this page or this repository.** The page is public, and so is its git history.

@@ -101,7 +101,7 @@ const API_BASE = "https://selenic-chronicle-api-537206536944.europe-west2.run.ap
 const SESSION_KEY = "selenic_chronicle_session", KEPT_KEY = "selenic_hand_requests";
 const $ = id => document.getElementById(id);
 const el = (tag, text, props = {}) => { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; };
-const at = { page: null, line: null, letter: null, command: null, value: null, turn: 0 };
+const at = { page: null, line: null, letter: null, command: null, value: null, turn: 0, lineTurn: 0 };
 let alphabet = [];
 
 class Failure extends Error { constructor(status, message) { super(message); this.status = status; this.later = !status || status === 401 || status === 429 || status >= 500; } }
@@ -109,8 +109,7 @@ class Failure extends Error { constructor(status, message) { super(message); thi
 function session() {
   try { const s = JSON.parse(localStorage.getItem(SESSION_KEY)); return s?.token && new Date(s.expiresAt) > new Date() ? s : null; } catch (_) { return null; }
 }
-async function api(path, body) {
-  const s = session();
+async function api(path, body, s = session()) {
   if (!s) throw new Failure(401, "Sign in on Selenic Chronicle first, then open this page again.");
   let r;
   try {
@@ -125,26 +124,31 @@ function say(text, bad) { $("say").textContent = text; $("say").className = bad 
 async function guard(f) { try { await f(); } catch (e) { say(e.message, true); } }
 
 // Requests stay in this browser until the service confirms them. The id stays the same, so sending twice does it once.
-// The person is kept as part of the key, so a request is never sent in someone else's name.
-const person = () => { try { return JSON.parse(atob(session().token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub.toLowerCase(); } catch (_) { return ""; } };
-const keptKey = () => KEPT_KEY + ":" + person();
-const kept = () => { try { return JSON.parse(localStorage.getItem(keptKey())) || []; } catch (_) { return []; } };
-const keep = rows => { try { rows.length ? localStorage.setItem(keptKey(), JSON.stringify(rows)) : localStorage.removeItem(keptKey()); return true; } catch (_) { return false; } };
-const drop = id => keep(kept().filter(r => r.requestId !== id));
-async function send(row) {
-  try { await api("/requests", row); } catch (e) { if (!e.later) drop(row.requestId); throw e; }
-  drop(row.requestId);
+// The person is part of the key, and one sign-in is held for the whole send, so a request never goes in someone else's name.
+const person = s => { try { return JSON.parse(atob(s.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub.toLowerCase(); } catch (_) { return ""; } };
+const keptKey = s => KEPT_KEY + ":" + person(s);
+const kept = s => { try { return JSON.parse(localStorage.getItem(keptKey(s))) || []; } catch (_) { return []; } };
+const keep = (s, rows) => { try { rows.length ? localStorage.setItem(keptKey(s), JSON.stringify(rows)) : localStorage.removeItem(keptKey(s)); return true; } catch (_) { return false; } };
+const drop = (s, id) => keep(s, kept(s).filter(r => r.requestId !== id));
+async function send(s, row) {
+  try { await api("/requests", row, s); } catch (e) { if (!e.later) drop(s, row.requestId); throw e; }
+  drop(s, row.requestId);
 }
 async function ask(request) {
+  const s = session();
   const row = { requestId: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), ...request };
-  if (!person()) throw new Failure(401, "Sign in on Selenic Chronicle first, then open this page again.");
-  const safe = keep([...kept(), row]);
-  try { await send(row); return "Sent. The Hand will answer when it next looks."; }
+  if (!s || !person(s)) throw new Failure(401, "Sign in on Selenic Chronicle first, then open this page again.");
+  const safe = keep(s, [...kept(s), row]);
+  try { await send(s, row); return "Sent. The Hand will answer when it next looks."; }
   catch (e) { if (e.later && safe) return e.message + " The request is kept in this browser and will be sent when you open this page again."; throw e; }
 }
 async function sendKept() {
-  const problems = [];
-  for (const row of kept()) try { await send(row); } catch (e) { if (e.later) break; problems.push("A request was not accepted: " + e.message); }
+  const problems = [], s = session();
+  if (!s || !person(s)) return problems;
+  for (const row of kept(s)) {
+    if (person(session()) !== person(s)) break;      // someone else signed in meanwhile; the rest stay with the first person
+    try { await send(s, row); } catch (e) { if (e.later) break; problems.push("A request was not accepted: " + e.message); }
+  }
   return problems;
 }
 
@@ -199,8 +203,8 @@ async function openPage(n, focus) {
 }
 
 async function openLine(n, focus) {
-  const page = at.page, d = await api(`/pages/${page}/lines/${n}`);
-  if (page !== at.page) return;
+  const page = at.page, turn = ++at.lineTurn, d = await api(`/pages/${page}/lines/${n}`);
+  if (page !== at.page || turn !== at.lineTurn) return;      // another page or line was opened meanwhile
   at.line = n; at.letter = null; $("letter").hidden = true; $("line").hidden = false; $("line-title").textContent = `Line ${n}`;
   $("tiles").replaceChildren(...d.letters.map(l => {
     const held = l.state === "HOLD", b = el("button", null, { type: "button", className: "tile" + (held ? " held" : ""), onclick: () => openLetter(l, b) });
@@ -250,8 +254,8 @@ function ready() { $("send").disabled = !$("why").value.trim() || at.command ===
 async function submit(request) { const said = await ask(request); say(said); await openPage(at.page).catch(() => {}); }   // what was said about the request matters more than a failed refresh
 $("why").addEventListener("input", ready);
 $("ask").addEventListener("submit", e => { e.preventDefault(); guard(async () => {
-  const l = at.letter; $("send").disabled = true;
-  try { await submit({ command: at.command, unit: l.unit, event: l.event, why: $("why").value.trim(), ...(at.command === "correct" ? { value: at.value } : {}) }); $("why").value = ""; } finally { ready(); }
+  const l = at.letter, why = $("why").value; $("send").disabled = true;
+  try { await submit({ command: at.command, unit: l.unit, event: l.event, why: why.trim(), ...(at.command === "correct" ? { value: at.value } : {}) }); if (at.letter === l && $("why").value === why) $("why").value = ""; } finally { ready(); }
 }); });
 $("go").addEventListener("submit", e => { e.preventDefault(); guard(() => openPage(+$("number").value, true)); });
 $("read-page").addEventListener("click", () => guard(() => submit({ command: "read_page", page: at.page })));

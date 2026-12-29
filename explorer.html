@@ -39,6 +39,7 @@
   <script>
     const API = "https://selenic-chronicle-api-537206536944.europe-west2.run.app";
     const SESSION_KEY = "selenic_chronicle_session";
+    const PLAN_NAMES = { explorer: "Explorer", researcher: "Researcher", professional: "Professional", organization: "Organisation" };
     function session() {
       try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_) { return null; }
     }
@@ -101,7 +102,7 @@
       try {
         const feature = await api("/api/v1/explorer/feature-map");
         if (!feature.active) throw new Error("Explorer requires an active subscription.");
-        document.getElementById("gate").textContent = "Explorer active · " + feature.tier;
+        document.getElementById("gate").textContent = "Your plan: " + (PLAN_NAMES[feature.tier] || "Subscriber");
         document.getElementById("workspace").hidden = false;
         await loadProjects();
         document.getElementById("create").addEventListener("click", async () => {

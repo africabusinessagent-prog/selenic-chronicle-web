@@ -456,7 +456,7 @@
         <button class="sc-btn sc-btn-secondary" id="sc-explorer-btn" type="button" hidden>Open Explorer</button>
       </form>
       <div class="sc-status-row">
-        <span id="sc-status-message" role="status">Browse open folio summaries on Free, or sign in with your €6.99/month subscription email.</span>
+        <span id="sc-status-message" role="status">Browse open folio summaries on Free, or sign in with your subscription email.</span>
         <span class="sc-meta-mono" id="sc-period-meta">Tier: free</span>
       </div>
     </section>
@@ -719,7 +719,7 @@
 
       document.body.dataset.entitlementTier = isSubscriber ? "subscriber" : "free";
       document.getElementById("sc-tier-label").textContent = isSubscriber
-        ? "Subscriber (€6.99/mo)"
+        ? "Subscriber"
         : "Free Tier";
       document.getElementById("sc-signout-btn").hidden = !signedIn;
       document.getElementById("sc-delete-btn").hidden = !signedIn;
@@ -846,6 +846,20 @@
       setStatus(message || "Signed out. Showing Free tier view.");
     }
 
+    const PLAN_NAMES = { explorer: "Explorer", researcher: "Researcher", professional: "Professional", organization: "Organisation" };
+
+    // Names the plan once the service says which it is. If it can't, "Subscriber" stays.
+    async function showPlan(entitlement) {
+      try {
+        const { tier } = await api("/api/v1/explorer/feature-map", { auth: true });
+        if (currentEntitlement === entitlement && PLAN_NAMES[tier]) {
+          document.getElementById("sc-tier-label").textContent = `${PLAN_NAMES[tier]} plan`;
+        }
+      } catch (_err) {
+        /* The label stays "Subscriber". */
+      }
+    }
+
     async function refreshEntitlement() {
       if (!getSession()) {
         applyEntitlementState(FREE_STATE);
@@ -859,6 +873,7 @@
             ? `Signed in as ${data.email}. Subscription active.`
             : `Signed in as ${data.email}. No active subscription; Free tier active.`
         );
+        if (data.tier === "subscriber") showPlan(data);
       } catch (err) {
         if (err.status === 401) {
           signOut("Your session has expired. Request a new sign-in link.");

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Selenic Explorer</title>
+  <link rel="canonical" href="https://africabusinessagent-prog.github.io/explorer.html" />
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; }
     body { margin: 0; background: #f6f3ea; color: #17212b; }
@@ -109,7 +110,7 @@
       }
     }
     async function importDocument(projectId, file) {
-      if (file.size > 25 * 1024 * 1024) throw new Error("Document exceeds the 25 MB import limit.");
+      if (file.size > 24000000) throw new Error("Document exceeds the 24 MB import limit.");
       const bytes = await file.arrayBuffer();
       let binary = "";
       const chunk = new Uint8Array(bytes);

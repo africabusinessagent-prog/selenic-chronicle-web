@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Selenic Chronicle — VIGOR Manuscript Reader</title>
+  <link rel="canonical" href="https://africabusinessagent-prog.github.io/" />
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
   <meta property="og:image" content="https://selenicchronicle.com/images/selenic-chronicle-logo.jpg" />
@@ -919,7 +920,7 @@
       } catch (err) {
         setStatus(
           err.status === 401
-            ? "That sign-in link has expired or is invalid. Request a new one."
+            ? "That sign-in link has expired, has already been used, or is invalid. Request a new one."
             : "Sign-in is temporarily unavailable. Please try again later."
         );
       }

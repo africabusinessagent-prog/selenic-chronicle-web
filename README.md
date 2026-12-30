@@ -19,6 +19,7 @@ Free folio previews are part of the page. Everything else comes from the Selenic
 
 - Open `index.html` in a browser to preview it. Without the API, signing in falls back to the free tier.
 - `terms.html`, `privacy.html`, `refunds.html` and `prize.html` (Voynich Decipherment Prize rules) are the legal pages. They're linked from the page footer and are required for Paddle's website approval.
+- `prize/YYYY-MM.json` are the monthly prize records. Never edit a published one: add the next, with the previous file's SHA-256 inside it, and list it on `prize.html`. The checks compare them.
 - `accessibility.html` is the accessibility statement. Keep it true: update it when a problem is fixed or found.
 - `robots.txt` and `sitemap.xml` guide search engines. Add a new public page to the sitemap and give it a canonical link to its `africabusinessagent-prog.github.io` address.
 - The page loads Paddle.js only when the API reports billing is configured.

@@ -8,12 +8,15 @@ Fails when:
   * an id is used twice in one page;
   * a local link, image or #anchor points at nothing;
   * the API base URL is not https;
+  * a published prize record was changed, or does not follow the one before it;
   * any file in the repository looks like part of the private engine
     (reader code, Chart 43, model or database files, archives) or a secret.
 
 Usage: python3 ci/check_site.py [site directory]
 """
+import hashlib
 import html.parser
+import json
 import os
 import re
 import subprocess
@@ -183,6 +186,25 @@ def check_engine_leaks(root, errors):
     return count
 
 
+def check_prize_records(root, errors):
+    """Each prize/YYYY-MM.json must match the SHA-256 shown on prize.html and name the one before it."""
+    folder = os.path.join(root, "prize")
+    if not os.path.isdir(folder):
+        return
+    with open(os.path.join(root, "prize.html"), encoding="utf-8") as f:
+        page = f.read()
+    previous = None
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name), "rb") as f:
+            data = f.read()
+        digest = hashlib.sha256(data).hexdigest()
+        if not re.search(re.escape(name) + r":\s*<code[^>]*>" + digest + "</code>", page):
+            errors.append(f"prize/{name}: its SHA-256 ({digest}) is not the one shown on prize.html")
+        if json.loads(data)["previous_record_sha256"] != previous:
+            errors.append(f"prize/{name}: previous_record_sha256 is not the record before it")
+        previous = digest
+
+
 def main(argv):
     root = argv[1] if len(argv) > 1 else "."
     pages = sorted(n for n in os.listdir(root) if n.endswith(".html"))
@@ -194,6 +216,7 @@ def main(argv):
         scripts = check_page(root, name, errors)
         print(f"checked {name} ({scripts} inline script{'s' if scripts != 1 else ''})")
     print(f"checked {check_engine_leaks(root, errors)} files for private engine material")
+    check_prize_records(root, errors)
     for e in errors:
         print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else f"error: {e}")
     if errors:

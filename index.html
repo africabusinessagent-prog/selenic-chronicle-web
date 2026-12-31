@@ -537,12 +537,14 @@
             <tr><th scope="row">Manuscript laboratory</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
             <tr><th scope="row">Private notebooks and imports</th><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
             <tr><th scope="row">Batch pages a month</th><td>None</td><td>10</td><td>100</td><td>1,000</td></tr>
+            <tr><th scope="row">Compare with a page of your own</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Download results and projects</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
             <tr><th scope="row">Mobile apps, when released</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
             <tr><th scope="row">Illustration workbench, in the apps</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
           </tbody>
         </table>
         </div>
-        <p class="sc-compare-note">On a small screen, slide the table sideways to see every plan. The apps are not in the app stores yet. Organisations have plans by contract:
+        <p class="sc-compare-note">On a small screen, slide the table sideways to see every plan. Anyone with an account can download the data we hold about them. The apps are not in the app stores yet. Organisations have plans by contract:
         email <a href="mailto:hello@selenicchronicle.com">hello@selenicchronicle.com</a>.</p>
           <div class="sc-billing-row" id="sc-subscribe-row">
             <span class="sc-billing-note" id="sc-sales-paused"><strong>Opening soon.</strong> New subscriptions are not open yet.
@@ -885,6 +887,8 @@
         if (plan.batch_pages_per_month) {
           lines.push(["pages", `${plan.batch_pages_per_month.toLocaleString("en-GB")} batch pages a month`]);
         }
+        if (plan.page_comparison) lines.push(["pages", "Compare with a page of your own"]);
+        if (plan.downloads) lines.push(["pages", "Download results and projects"]);
         if (plan.mobile_apps) lines.push(["pages", "Includes the mobile apps, when released"]);
         for (const [kind, text] of lines) {
           const line = document.createElement("span");

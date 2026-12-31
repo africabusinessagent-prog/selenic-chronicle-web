@@ -194,6 +194,21 @@
       cursor: not-allowed;
     }
 
+    .sc-order h4 { font-family: var(--font-serif); font-size: 1.1rem; margin: 18px 0 6px; }
+    .sc-order p { font-size: 0.92rem; line-height: 1.6; margin: 0 0 12px; }
+    .sc-order a { color: var(--accent-brass); }
+    .sc-plans { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; display: grid; gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .sc-plan { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; align-content: start; padding: 14px;
+      background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-control); cursor: pointer; }
+    .sc-plan:has(input:checked) { border-color: var(--accent-brass); box-shadow: 0 0 0 1px var(--accent-brass); }
+    .sc-plan:has(input:focus-visible) { outline: 3px solid var(--accent-brass); outline-offset: 2px; }
+    .sc-plan input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-brass); }
+    .sc-plan-name { font-weight: 600; }
+    .sc-plan-price, .sc-plan-pages { grid-column: 2; font-size: 0.92rem; }
+    .sc-plan-pages { color: var(--ink-secondary); }
+    .sc-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
     .sc-btn-secondary {
       background: transparent;
       color: var(--accent-brass);
@@ -493,14 +508,39 @@
         <p class="sc-passage" id="sc-free-summary"></p>
 
         <div class="sc-upsell-box" data-free-upsell>
-          <h3 class="sc-upsell-title">Subscriber Interrogation Layer (€6.99 / month)</h3>
+          <h3 class="sc-upsell-title">Subscriber Interrogation Layer (from €6.99 / month)</h3>
           <p class="sc-upsell-copy">
             Unlock full line-by-line VIGOR candidate envelopes, structural hypotheses across 15th-century script traditions, and comparative folio annotations by signing in above with your subscription email.
           </p>
           <div class="sc-billing-row" id="sc-subscribe-row">
-            <span class="sc-billing-note"><strong>Opening soon.</strong> New subscriptions are not open yet.
+            <span class="sc-billing-note" id="sc-sales-paused"><strong>Opening soon.</strong> New subscriptions are not open yet.
               Existing subscribers can sign in above as usual.</span>
           </div>
+          <section class="sc-order" id="sc-monthly-order" hidden aria-labelledby="sc-monthly-order-title">
+            <h4 id="sc-monthly-order-title">Choose a monthly plan</h4>
+            <p>Every plan includes the subscriber notes, Selenic Explorer and the manuscript laboratory.</p>
+            <fieldset class="sc-plans" id="sc-plans"><legend class="sc-visually-hidden">Monthly plan</legend></fieldset>
+            <p id="sc-batch-note" hidden>A batch page is one manuscript page used in one batch calculation in the laboratory.
+              The count starts again each calendar month.</p>
+            <p><strong>Organisations:</strong> plans are by contract. Email <a href="mailto:hello@selenicchronicle.com">hello@selenicchronicle.com</a>.</p>
+            <p><strong>Already subscribed?</strong> Please don't buy a second plan here, or you would pay for both.
+              Email us and we'll help you change plan.</p>
+            <h4>Before you subscribe</h4>
+            <p><strong id="sc-order-price"></strong>
+              The final price including applicable tax and the first amount payable are shown in Paddle checkout before you pay.
+              You pay the first monthly charge today, then the monthly charge automatically until you cancel.
+              There is no fixed minimum term; the minimum commitment is the first monthly charge.</p>
+            <p><strong>Renewal and cancellation:</strong> Selenic Chronicle emails you a renewal reminder 7–14 days before every sixth renewal payment.
+              Cancel before any renewal payment to avoid that charge: sign in and choose Manage subscription,
+              or contact <a href="mailto:hello@selenicchronicle.com">hello@selenicchronicle.com</a>.
+              No notice period is required. You keep access until the paid period ends unless you receive a refund.
+              If we change the price, we will give you at least 30 days' notice by email and you may cancel before the change.</p>
+            <p><strong>Cooling-off and refunds:</strong> you have 14 days from signing up to cancel without giving a reason, even if you start using the service immediately.
+              You can also ask for a full refund within 14 days of any renewal charge. A refund ends access.
+              Contact us or Paddle. See the full <a href="terms.html">terms</a> and <a href="refunds.html">refund information</a>, including your cancellation rights.
+              Paddle is the merchant of record and processes payments and refunds. You must be 18 or over to subscribe.</p>
+            <button class="sc-btn" type="button" id="sc-monthly-checkout" disabled>Continue to secure checkout</button>
+          </section>
         </div>
 
         <div class="sc-pro-panel" data-subscriber-only hidden>
@@ -766,13 +806,96 @@
     async function setupBilling() {
       try {
         const config = await api("/api/v1/billing/config");
-        if (!config || !config.enabled) return;
+        if (!monthlyCheckoutReady(config)) return;
         await loadScript(PADDLE_JS_URL);
         if (config.environment === "sandbox") window.Paddle.Environment.set("sandbox");
         window.Paddle.Initialize({ token: config.client_token, eventCallback: onPaddleEvent });
         billingConfig = config;
+        document.getElementById("sc-sales-paused").hidden = true;
+        document.getElementById("sc-monthly-order").hidden = false;
+        showPlans(config.plans);
+        document.getElementById("sc-monthly-checkout").onclick = openMonthlyCheckout;
       } catch (_err) {
         // Paddle unavailable: nothing to show.
+      }
+    }
+
+    // The server lists the plans, prices and allowances. Show nothing if any part is missing.
+    function monthlyCheckoutReady(config) {
+      return Boolean(config && config.enabled === true && config.sales_paused === false &&
+        config.notice_policy === "monthly-r4" &&
+        ["production", "sandbox"].includes(config.environment) &&
+        Array.isArray(config.plans) && config.plans.length > 0 && config.plans[0].tier === "explorer" &&
+        config.plans.every((plan) => Object.hasOwn(PLAN_NAMES, plan.tier) && plan.price_id &&
+          /^\d+\.\d{2}$/.test(plan.monthly_eur) &&
+          (plan.tier === "explorer" || plan.batch_pages_per_month > 0)));
+    }
+
+    function chosenPlan() {
+      const input = document.querySelector('#sc-plans input:checked');
+      return (billingConfig && input && billingConfig.plans.find((plan) => plan.tier === input.value)) || null;
+    }
+
+    function showPlans(plans) {
+      const box = document.getElementById("sc-plans");
+      box.querySelectorAll("label").forEach((el) => el.remove());
+      for (const plan of plans) {
+        const label = document.createElement("label");
+        label.className = "sc-plan";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "sc-plan";
+        input.value = plan.tier;
+        input.checked = plan === plans[0];
+        input.onchange = describePlan;
+        label.append(input);
+        const lines = [["name", PLAN_NAMES[plan.tier]], ["price", `€${plan.monthly_eur} a month`]];
+        if (plan.batch_pages_per_month) {
+          lines.push(["pages", `${plan.batch_pages_per_month.toLocaleString("en-GB")} batch pages a month`]);
+        }
+        for (const [kind, text] of lines) {
+          const line = document.createElement("span");
+          line.className = `sc-plan-${kind}`;
+          line.textContent = text;
+          label.append(line, " ");
+        }
+        box.append(label);
+      }
+      document.getElementById("sc-batch-note").hidden = !plans.some((plan) => plan.batch_pages_per_month);
+      describePlan();
+    }
+
+    function describePlan() {
+      const plan = chosenPlan();
+      const button = document.getElementById("sc-monthly-checkout");
+      button.disabled = !plan;
+      if (!plan) return;
+      document.getElementById("sc-order-price").textContent = `${PLAN_NAMES[plan.tier]}: €${plan.monthly_eur} per month.`;
+      button.textContent = `Continue to secure checkout: ${PLAN_NAMES[plan.tier]}, €${plan.monthly_eur} a month`;
+    }
+
+    // Re-read the server switch before opening Paddle on a stale reader tab.
+    // This is not the final payment. Paddle presents the exact payable total.
+    async function openMonthlyCheckout() {
+      const button = document.getElementById("sc-monthly-checkout");
+      const plan = chosenPlan();
+      if (!plan) return;
+      button.disabled = true;
+      try {
+        const current = await api("/api/v1/billing/config");
+        // Any change to the plans since this page was opened: don't sell from old details.
+        if (!monthlyCheckoutReady(current) ||
+            JSON.stringify(current.plans) !== JSON.stringify(billingConfig.plans) || current.environment !== billingConfig.environment ||
+            current.client_token !== billingConfig.client_token) {
+          document.getElementById("sc-monthly-order").hidden = true;
+          document.getElementById("sc-sales-paused").hidden = false;
+          return;
+        }
+        window.Paddle.Checkout.open({items: [{priceId: plan.price_id, quantity: 1}]});
+      } catch (_err) {
+        setStatus("Checkout is temporarily unavailable. Please try again later.");
+      } finally {
+        button.disabled = false;
       }
     }
 
